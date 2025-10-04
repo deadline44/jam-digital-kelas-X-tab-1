@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jam Indramayu RGB</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    font-family: "Orbitron", sans-serif;
+    background-color: #000;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .container {
+    display: flex;
+    width: 100%;
+    height: 60%;
+  }
+
+  .clock-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .left {
+    background: linear-gradient(135deg, #1a1a3d, #330033);
+  }
+
+  .right {
+    background: linear-gradient(135deg, #002233, #003322);
+  }
+
+  @keyframes rgbColor {
+    0% { color: red; }
+    25% { color: lime; }
+    50% { color: cyan; }
+    75% { color: magenta; }
+    100% { color: red; }
+  }
+
+  /* Jam analog */
+  .analog {
+    width: 150px;
+    height: 150px;
+    border: 6px solid white;
+    border-radius: 50%;
+    position: relative;
+    background: rgba(255,255,255,0.05);
+    box-shadow: 0 0 20px rgba(255,255,255,0.15);
+  }
+
+  .hand {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: bottom center;
+    background: white;
+    border-radius: 2px;
+  }
+
+  .hour { width: 5px; height: 40px; }
+  .minute { width: 3px; height: 55px; background: #0ff; }
+  .second { width: 2px; height: 70px; background: red; }
+
+  /* Jam digital */
+  .digital-time {
+    font-size: 2.2em;
+    animation: rgbColor 3s linear infinite;
+  }
+
+  .info {
+    text-align: center;
+    padding: 10px;
+    animation: rgbColor 4s linear infinite;
+  }
+
+  /* Running text */
+  .marquee-container {
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    border-top: 2px solid rgba(255,255,255,0.2);
+    border-bottom: 2px solid rgba(255,255,255,0.2);
+    padding: 10px 0;
+    position: relative;
+  }
+
+  .running-text {
+    display: inline-block;
+    position: absolute;
+    font-size: 1.3em;
+    animation: marquee 12s linear infinite, rgbColor 3s linear infinite;
+  }
+
+  @keyframes marquee {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+  }
+</style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="clock-section left">
+      <div class="analog" id="analog">
+        <div class="hand hour" id="hour"></div>
+        <div class="hand minute" id="minute"></div>
+        <div class="hand second" id="second"></div>
+      </div>
+    </div>
+
+    <div class="clock-section right">
+      <div class="digital-time" id="digital">00:00:00</div>
+    </div>
+  </div>
+
+  <div class="info">
+    📅 <span id="tanggal"></span><br>
+    🌤️ Indramayu — Berawan<br>
+    🌡️ 25 ~ 35°C (Terasa seperti 40°C)
+  </div>
+
+  <div class="marquee-container">
+    <div class="running-text" id="runtext">WELCOME TO X TAB 1</div>
+  </div>
+
+<script>
+function updateClock() {
+  const now = new Date();
+
+  // Digital
+  const h = String(now.getHours()).padStart(2, "0");
+  const m = String(now.getMinutes()).padStart(2, "0");
+  const s = String(now.getSeconds()).padStart(2, "0");
+  document.getElementById("digital").textContent = `${h}:${m}:${s}`;
+
+  // Analog
+  const secondDeg = now.getSeconds() * 6;
+  const minuteDeg = now.getMinutes() * 6 + now.getSeconds() * 0.1;
+  const hourDeg = (now.getHours() % 12) * 30 + now.getMinutes() * 0.5;
+  document.getElementById("hour").style.transform = `translate(-50%) rotate(${hourDeg}deg)`;
+  document.getElementById("minute").style.transform = `translate(-50%) rotate(${minuteDeg}deg)`;
+  document.getElementById("second").style.transform = `translate(-50%) rotate(${secondDeg}deg)`;
+
+  // Tanggal
+  const hariList = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  const bulanList = ["Januari","Februari","Maret","April","Mei","Juni",
+                     "Juli","Agustus","September","Oktober","November","Desember"];
+  document.getElementById("tanggal").textContent =
+    `${hariList[now.getDay()]}, ${now.getDate()} ${bulanList[now.getMonth()]} ${now.getFullYear()}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Running text
+const teks = ["WELCOME TO X TAB 1", "KITA BISA LUAR BIASAA"];
+let index = 0;
+function gantiText() {
+  const run = document.getElementById("runtext");
+  run.style.animation = "none";
+  void run.offsetWidth;
+  run.textContent = teks[index];
+  run.style.animation = "marquee 12s linear infinite, rgbColor 3s linear infinite";
+  index = (index + 1) % teks.length;
+}
+setInterval(gantiText, 14000);
+</script>
+</body>
+</html>
